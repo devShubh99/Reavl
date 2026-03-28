@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reavl — Security Audit</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00bcd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <polyline points="9 12 11 14 15 10"/>
+      </svg>
+      <span class="brand-name">REAVL</span>
+      <span class="tagline">// github security auditor</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-audit">Audit</button>
+      <button class="tab-btn" data-tab="tab-history">History</button>
+      <button class="tab-btn" data-tab="tab-reports">Reports</button>
+      <button class="tab-btn" data-tab="tab-docs">Docs</button>
+    </nav>
+    <div class="header-actions">
+      <button id="settings-btn" title="Settings">⚙ Settings</button>
+    </div>
+  </header>
+
+  <main id="tab-audit" class="active-tab">
+    <div id="scan-input-section" class="content-box">
+      <h2>Start a New Audit</h2>
+      <p class="hint">Enter a public or private GitHub repository to analyze.</p>
+      <div id="scan-input-error" class="error-banner hidden"></div>
+      <div class="input-row">
+        <input type="text" id="repo-input" placeholder="owner/repository">
+        <button id="scan-btn">[ SCAN ]</button>
+      </div>
+    </div>
+
+    <div id="scan-progress-section" class="content-box hidden">
+      <div class="spinner"></div>
+      <p id="progress-message">Starting scan...</p>
+      <button id="cancel-scan-btn">[ CANCEL ]</button>
+    </div>
+
+    <div id="scan-truncated-warning" class="warning-banner hidden">
+      <span>AI response was truncated (max token limit reached).</span>
+    </div>
+
+    <div id="results-section" class="hidden">
+      <div class="dashboard-grid">
+        <div id="risk-score-panel" class="panel">
+          <h3>RISK SCORE</h3>
+          <div id="risk-score-number" class="score-number">0</div>
+          <div class="risk-bar-container">
+            <div id="risk-bar-fill" class="risk-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="scan-meta" class="meta-text"></div>
+        </div>
+        
+        <div class="panel">
+          <h3>SUMMARY</h3>
+          <div id="summary-counts" class="counts-grid">
+            <div id="count-critical" class="count-badge"><span class="val">0</span> CRITICAL</div>
+            <div id="count-high" class="count-badge"><span class="val">0</span> HIGH</div>
+            <div id="count-medium" class="count-badge"><span class="val">0</span> MEDIUM</div>
+            <div id="count-low" class="count-badge"><span class="val">0</span> LOW</div>
+            <div id="count-info" class="count-badge"><span class="val">0</span> INFO</div>
+          </div>
+          <div id="trend-summary" class="trend-text hidden"></div>
+        </div>
+      </div>
+
+      <div id="heatmap-section" class="panel">
+        <h2>RISK HEATMAP</h2>
+        <p class="hint">Folders sized by finding count, colored by max severity</p>
+        <div id="heatmap-container"></div>
+      </div>
+
+      <div id="findings-section">
+        <div class="findings-header">
+          <h2>FINDINGS (<span id="findings-count">0</span>)</h2>
+          <div class="filters">
+            <button class="filter-btn active" data-severity="all">ALL</button>
+            <button class="filter-btn" data-severity="CRITICAL">CRITICAL</button>
+            <button class="filter-btn" data-severity="HIGH">HIGH</button>
+            <button class="filter-btn" data-severity="MEDIUM">MEDIUM</button>
+            <button class="filter-btn" data-severity="LOW">LOW</button>
+            <button class="filter-btn" data-severity="INFO">INFO</button>
+          </div>
+        </div>
+        <div id="findings-list"></div>
+        <div id="findings-load-more" class="hidden">
+          <button id="load-more-btn">[ LOAD MORE ]</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="tab-history" class="hidden">
+    <div class="content-box">
+      <h1>Audit History</h1>
+      <div id="history-empty" class="hidden">
+        <p>No previous audits found.</p>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </main>
+
+  <main id="tab-reports" class="hidden">
+    <div class="content-box">
+      <h1>Reports & Export</h1>
+      <div id="reports-empty">
+        <p>Run a scan to generate a report.</p>
+      </div>
+      <div id="export-options" class="hidden">
+        <div class="export-cards">
+          <div class="export-card">
+            <h3>Export JSON</h3>
+            <p>Raw machine-readable findings data.</p>
+            <button id="export-json-btn">[ DOWNLOAD JSON ]</button>
+          </div>
+          <div class="export-card">
+            <h3>Export PDF</h3>
+            <p>Printable report for stakeholders.</p>
+            <button id="export-pdf-btn">[ PRINT PDF ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="tab-docs" class="hidden">
+    <div class="content-box docs-section">
+      <h1>Documentation // MANUAL</h1>
+      <h2>Overview</h2>
+      <p>REAVL is a high-performance GitHub Security Auditor designed to reveal hidden vulnerabilities in your repositories using advanced AI models.</p>
+      
+      <h2>Usage</h2>
+      <ol>
+        <li>Enter a repository in `owner/repo` format.</li>
+        <li>Click `[ SCAN ]` to begin the automated scan.</li>
+        <li>Review the findings, risk scores, and heatmap.</li>
+        <li>Use `[ ✦ SUGGEST FIX ]` to get AI-powered remediation code.</li>
+      </ol>
+
+      <h2>Security Levels</h2>
+      <ul>
+        <li><strong>CRITICAL:</strong> Immediate threat. Potential remote execution or data breach.</li>
+        <li><strong>HIGH:</strong> Severe vulnerability. Likely exploitable.</li>
+        <li><strong>MEDIUM:</strong> Notable risk. Requires specific conditions to exploit.</li>
+        <li><strong>LOW:</strong> Minor risk. Follows bad practices.</li>
+        <li><strong>INFO:</strong> Observation worth noting.</li>
+      </ul>
+
+      <h2>Risk Score</h2>
+      <p>Scale is 0-100 where 0 is perfectly clean and 100 means a critical breach is imminent.</p>
+
+      <h2>Environment & Providers</h2>
+      <p>Reavl supports Google Gemini, Groq, OpenAI, Anthropic, and Mistral. Configure your AI provider API key in Settings. Free tiers often have rate limits, which Reavl will handle gracefully by retrying.</p>
+
+      <h2>Limitations</h2>
+      <p>AI knowledge of CVEs depends on the underlying model's training cutoff. Some binary or extremely large minified files are skipped automatically to preserve token budget.</p>
+    </div>
+  </main>
+
+  <script src="../lib/d3-treemap.min.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

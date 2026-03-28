@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reavl Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+        <polyline points="9 12 11 14 15 10"/>
+      </svg>
+      <h1>Reavl Settings</h1>
+    </header>
+
+    <div class="form-group">
+      <label for="provider-select">AI Provider</label>
+      <select id="provider-select"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="model-select">Model</label>
+      <select id="model-select"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="api-key-input">API Key</label>
+      <div class="input-wrapper">
+        <input type="password" id="api-key-input" placeholder="Enter API Key">
+        <button type="button" class="toggle-visibility" data-target="api-key-input">Show</button>
+      </div>
+      <div class="hint" id="key-hint"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="github-token-input">GitHub Personal Access Token (Optional)</label>
+      <div class="input-wrapper">
+        <input type="password" id="github-token-input" placeholder="ghp_...">
+        <button type="button" class="toggle-visibility" data-target="github-token-input">Show</button>
+      </div>
+      <div class="hint">Increases rate limits and allows scanning private repositories.</div>
+    </div>
+
+    <button id="save-btn">Save Settings</button>
+    <div id="status-msg" class="hidden"></div>
+    
+    <footer>Reavl v1.0.0</footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
