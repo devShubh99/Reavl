@@ -3,9 +3,6 @@ import * as groq from '../providers/groq.js';
 import * as openai from '../providers/openai.js';
 import * as anthropic from '../providers/anthropic.js';
 import * as mistral from '../providers/mistral.js';
-import { getConfig } from './storage.js';
-
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const PROVIDER_MAP = {
   gemini: { analyze: gemini.analyze, getModels: gemini.getModels },
@@ -16,11 +13,11 @@ const PROVIDER_MAP = {
 };
 
 export const PROVIDER_INFO = [
-  { id: 'gemini', label: 'Google Gemini', keyPrefix: 'AIza', keyHint: 'Get free key at aistudio.google.com' },
-  { id: 'groq', label: 'Groq', keyPrefix: 'gsk_', keyHint: 'Get free key at console.groq.com' },
-  { id: 'openai', label: 'OpenAI', keyPrefix: 'sk-', keyHint: 'Get key at platform.openai.com' },
-  { id: 'anthropic', label: 'Anthropic', keyPrefix: 'sk-ant-', keyHint: 'Get key at console.anthropic.com' },
-  { id: 'mistral', label: 'Mistral', keyPrefix: '', keyHint: 'Get key at console.mistral.ai' }
+  { id: 'gemini', label: 'Gemini' },
+  { id: 'groq', label: 'Groq' },
+  { id: 'openai', label: 'OpenAI' },
+  { id: 'anthropic', label: 'Anthropic' },
+  { id: 'mistral', label: 'Mistral' }
 ];
 
 export function getAvailableProviders() {
@@ -34,31 +31,43 @@ export function getModelsForProvider(providerId) {
 }
 
 export async function analyzeFiles(fileContents, onProgress) {
-  const config = await getConfig();
-  if (!config.apiKey || config.apiKey.trim() === '') {
-    throw new Error('No API key configured. Open Settings and add your API key.');
+  const storage = await chrome.storage.local.get(null);
+  const primaryProviderId = storage.reavl_primary_provider || 'gemini';
+  const fallbackChain = storage.reavl_fallback_chain || [];
+  
+  // Build queue: Primary first, then the rest of the chain (excluding duplicates)
+  const queue = [primaryProviderId, ...fallbackChain.filter(id => id !== primaryProviderId)];
+  
+  // Filter for providers that actually have a key saved
+  const validQueue = queue.filter(id => !!storage[`reavl_key_${id}`]);
+
+  if (validQueue.length === 0) {
+    throw new Error('No API keys configured. Open Settings and add your API key.');
   }
 
-  onProgress(`Sending files to AI for analysis using ${config.provider}...`);
-  
-  const provider = PROVIDER_MAP[config.provider];
-  if (!provider) throw new Error(`Provider module ${config.provider} not found`);
+  let lastError = null;
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (const providerId of validQueue) {
+    const provider = PROVIDER_MAP[providerId];
+    const apiKey = storage[`reavl_key_${providerId}`];
+    const model = storage[`reavl_model_${providerId}`] || provider.getModels()[0].id;
+
+    if (providerId !== primaryProviderId) {
+      onProgress({ 
+        type: 'FALLBACK', 
+        message: `Switched to ${PROVIDER_INFO.find(p => p.id === providerId).label} — ${PROVIDER_INFO.find(p => p.id === primaryProviderId).label} unavailable.` 
+      });
+    }
+
     try {
-      return await provider.analyze(fileContents, config.model, config.apiKey, onProgress);
+      // We pass a progress wrapper that can be extended if we decide to split categories
+      return await provider.analyze(fileContents, model, apiKey, (msg) => onProgress({ type: 'PROGRESS', message: msg }));
     } catch (error) {
-      if (error.name === 'RateLimitError' || error.message.includes('rate limit')) {
-        if (attempt < 3) {
-          const waitTime = error.retryAfter || 60;
-          onProgress(`Rate limit — retrying in ${waitTime}s...`);
-          await sleep(waitTime * 1000);
-          continue;
-        } else {
-          throw new Error('Rate limit exceeded after 3 retries. Wait a minute and try again.');
-        }
-      }
-      throw error;
+      console.error(`Provider ${providerId} failed:`, error);
+      lastError = error;
+      continue;
     }
   }
+
+  throw new Error(lastError?.message || 'All configured providers are unavailable. Please check your API keys or try again later.');
 }

@@ -1,29 +1,23 @@
 export async function getConfig() {
-  return new Promise(resolve => {
-    chrome.storage.sync.get({
-      provider: 'gemini',
-      model: 'gemini-2.0-flash-001',
-      apiKey: '',
-      githubToken: ''
-    }, items => {
-      resolve(items);
-    });
-  });
+  const storage = await chrome.storage.local.get(null);
+  const provider = storage.reavl_primary_provider || 'gemini';
+  return {
+    provider,
+    model: storage[`reavl_model_${provider}`],
+    apiKey: storage[`reavl_key_${provider}`],
+    githubToken: storage.reavl_key_github || ''
+  };
 }
 
 export async function saveConfig(config) {
-  const validProviders = ['gemini', 'groq', 'openai', 'anthropic', 'mistral'];
-  if (!validProviders.includes(config.provider)) {
-    throw new Error(`Invalid provider: ${config.provider}`);
-  }
-  return new Promise((resolve, reject) => {
-    chrome.storage.sync.set(config, () => {
-      if (chrome.runtime.lastError) {
-        return reject(new Error(chrome.runtime.lastError.message));
-      }
-      resolve();
-    });
-  });
+  // This is now legacy/shim for parts of the app that still use it
+  const updates = {};
+  if (config.provider) updates.reavl_primary_provider = config.provider;
+  if (config.model && config.provider) updates[`reavl_model_${config.provider}`] = config.model;
+  if (config.apiKey && config.provider) updates[`reavl_key_${config.provider}`] = config.apiKey;
+  if (config.githubToken) updates.reavl_key_github = config.githubToken;
+  
+  await chrome.storage.local.set(updates);
 }
 
 export async function getScanHistory(owner, repo) {

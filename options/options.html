@@ -9,45 +9,124 @@
 <body>
   <div class="container">
     <header>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-        <polyline points="9 12 11 14 15 10"/>
-      </svg>
-      <h1>Reavl Settings</h1>
+      <div class="brand-section">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+        <h1>Reavl Settings</h1>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" title="Toggle Theme">
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
     </header>
 
+    <div class="section-title">Orchestration & Fallback</div>
+    
     <div class="form-group">
-      <label for="provider-select">AI Provider</label>
-      <select id="provider-select"></select>
-    </div>
-
-    <div class="form-group">
-      <label for="model-select">Model</label>
-      <select id="model-select"></select>
-    </div>
-
-    <div class="form-group">
-      <label for="api-key-input">API Key</label>
-      <div class="input-wrapper">
-        <input type="password" id="api-key-input" placeholder="Enter API Key">
-        <button type="button" class="toggle-visibility" data-target="api-key-input">Show</button>
+      <label>Primary Provider</label>
+      <div id="primary-provider-selector" class="primary-selector">
+        <button class="primary-btn" data-id="gemini">Gemini</button>
+        <button class="primary-btn" data-id="groq">Groq</button>
+        <button class="primary-btn" data-id="openai">OpenAI</button>
+        <button class="primary-btn" data-id="anthropic">Anthropic</button>
+        <button class="primary-btn" data-id="mistral">Mistral</button>
       </div>
-      <div class="hint" id="key-hint"></div>
     </div>
 
+    <div class="form-group">
+      <label>Fallback Chain (Drag to reorder)</label>
+      <div id="fallback-chain-list" class="fallback-list"></div>
+      <div id="fallback-note" class="hint">Add keys for more providers to enable automatic fallback.</div>
+    </div>
+
+    <div class="section-title">AI Providers</div>
+    
+    <div id="provider-rows">
+      <!-- Gemini -->
+      <div class="provider-row" data-provider="gemini">
+        <div class="provider-header">
+          <div class="status-dot" id="dot-gemini"></div>
+          <span class="provider-name">Google Gemini</span>
+        </div>
+        <div class="key-container" id="container-gemini">
+          <!-- State managed by JS -->
+        </div>
+        <div class="model-group">
+          <label>Model</label>
+          <select id="model-gemini" disabled><option>Add API key to enable</option></select>
+        </div>
+      </div>
+
+      <!-- Groq -->
+      <div class="provider-row" data-provider="groq">
+        <div class="provider-header">
+          <div class="status-dot" id="dot-groq"></div>
+          <span class="provider-name">Groq</span>
+        </div>
+        <div class="key-container" id="container-groq"></div>
+        <div class="model-group">
+          <label>Model</label>
+          <select id="model-groq" disabled><option>Add API key to enable</option></select>
+        </div>
+      </div>
+
+      <!-- OpenAI -->
+      <div class="provider-row" data-provider="openai">
+        <div class="provider-header">
+          <div class="status-dot" id="dot-openai"></div>
+          <span class="provider-name">OpenAI</span>
+        </div>
+        <div class="key-container" id="container-openai"></div>
+        <div class="model-group">
+          <label>Model</label>
+          <select id="model-openai" disabled><option>Add API key to enable</option></select>
+        </div>
+      </div>
+
+      <!-- Anthropic -->
+      <div class="provider-row" data-provider="anthropic">
+        <div class="provider-header">
+          <div class="status-dot" id="dot-anthropic"></div>
+          <span class="provider-name">Anthropic</span>
+        </div>
+        <div class="key-container" id="container-anthropic"></div>
+        <div class="model-group">
+          <label>Model</label>
+          <select id="model-anthropic" disabled><option>Add API key to enable</option></select>
+        </div>
+      </div>
+
+      <!-- Mistral -->
+      <div class="provider-row" data-provider="mistral">
+        <div class="provider-header">
+          <div class="status-dot" id="dot-mistral"></div>
+          <span class="provider-name">Mistral</span>
+        </div>
+        <div class="key-container" id="container-mistral"></div>
+        <div class="model-group">
+          <label>Model</label>
+          <select id="model-mistral" disabled><option>Add API key to enable</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">GitHub Configuration</div>
     <div class="form-group">
       <label for="github-token-input">GitHub Personal Access Token (Optional)</label>
       <div class="input-wrapper">
         <input type="password" id="github-token-input" placeholder="ghp_...">
-        <button type="button" class="toggle-visibility" data-target="github-token-input">Show</button>
       </div>
       <div class="hint">Increases rate limits and allows scanning private repositories.</div>
+      <button id="save-github-btn" class="save-btn-small" style="margin-top: 12px; height: 36px; width: auto;">Save GitHub Token</button>
     </div>
 
-    <button id="save-btn">Save Settings</button>
     <div id="status-msg" class="hidden"></div>
     
-    <footer>Reavl v1.0.0</footer>
+    <footer>Reavl v1.0.0 // Reveal the hidden. Audit the code.</footer>
   </div>
   <script type="module" src="options.js"></script>
 </body>

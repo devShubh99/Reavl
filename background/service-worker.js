@@ -21,22 +21,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     (async () => {
       try {
-        const config = await getConfig();
+        const storage = await chrome.storage.local.get(null);
 
         sendProgress('Fetching repository file tree...');
-        const tree = await getRepoTree(owner, repo, config.githubToken);
+        const tree = await getRepoTree(owner, repo, storage.reavl_key_github);
 
         sendProgress(`Scoring ${tree.length} files by risk level...`);
         const ranked = filterAndRankFiles(tree);
-        const { selectedFiles, estimatedTokens } = selectFilesWithinBudget(ranked);
+        const { selectedFiles } = selectFilesWithinBudget(ranked);
 
         sendProgress(`Fetching all ${selectedFiles.length} files in parallel...`);
         const fetchResults = await Promise.all(
-          selectedFiles.map(f => getFileContent(owner, repo, f.path, config.githubToken))
+          selectedFiles.map(f => getFileContent(owner, repo, f.path, storage.reavl_key_github))
         );
         const fileContents = fetchResults.filter(Boolean);
 
-        sendProgress(`Analysing ${fileContents.length} files with ${config.provider}...`);
         const result = await analyzeFiles(fileContents, sendProgress);
 
         const history = await getScanHistory(owner, repo);

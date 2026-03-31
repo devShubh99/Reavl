@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="brand">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00bcd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
         <polyline points="9 12 11 14 15 10"/>
       </svg>
@@ -23,6 +23,10 @@
       <button class="tab-btn" data-tab="tab-docs">Docs</button>
     </nav>
     <div class="header-actions">
+      <button id="theme-toggle" title="Toggle Theme">
+        <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <button id="settings-btn" title="Settings">⚙ Settings</button>
     </div>
   </header>
@@ -36,6 +40,21 @@
         <input type="text" id="repo-input" placeholder="owner/repository">
         <button id="scan-btn">[ SCAN ]</button>
       </div>
+    </div>
+
+    <div id="audit-progress-tracker" class="content-box hidden">
+      <h3>Audit Progress</h3>
+      <div class="progress-steps">
+        <div class="step" data-step="secrets"><div class="dot"></div><span>Secrets</span></div>
+        <div class="step" data-step="cve_dependencies"><div class="dot"></div><span>CVE Deps</span></div>
+        <div class="step" data-step="insecure_code"><div class="dot"></div><span>Insecure Patterns</span></div>
+        <div class="step" data-step="sensitive_files"><div class="dot"></div><span>Sensitive Files</span></div>
+        <div class="step" data-step="database_schema"><div class="dot"></div><span>DB Schema</span></div>
+        <div class="step" data-step="auth_patterns"><div class="dot"></div><span>Auth Patterns</span></div>
+        <div class="step" data-step="cicd_misconfiguration"><div class="dot"></div><span>CI/CD</span></div>
+        <div class="step" data-step="cors_csp"><div class="dot"></div><span>CORS / CSP</span></div>
+      </div>
+      <div id="fallback-notice" class="warning-banner hidden" style="margin-top: 16px;"></div>
     </div>
 
     <div id="scan-progress-section" class="content-box hidden">
@@ -101,8 +120,12 @@
   <main id="tab-history" class="hidden">
     <div class="content-box">
       <h1>Audit History</h1>
-      <div id="history-empty" class="hidden">
-        <p>No previous audits found.</p>
+      <div id="history-empty" class="empty-state hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+        </svg>
+        <h2>No audits yet</h2>
+        <p>Run your first audit to see your scan history here.</p>
       </div>
       <div id="history-list"></div>
     </div>
@@ -111,8 +134,12 @@
   <main id="tab-reports" class="hidden">
     <div class="content-box">
       <h1>Reports & Export</h1>
-      <div id="reports-empty">
-        <p>Run a scan to generate a report.</p>
+      <div id="reports-empty" class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <h2>No reports generated</h2>
+        <p>Complete an audit and export your first report.</p>
       </div>
       <div id="export-options" class="hidden">
         <div class="export-cards">

@@ -11,11 +11,12 @@ let renderedCount = 0;
 const BATCH_SIZE = 10;
 let activeFilter = 'all';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const ownerParam = urlParams.get('owner');
   const repoParam = urlParams.get('repo');
 
+  await initTheme();
   setupTabs();
   setupFilters();
   
@@ -61,6 +62,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+async function initTheme() {
+  const { reavl_theme } = await chrome.storage.local.get({ reavl_theme: 'dark' });
+  document.documentElement.setAttribute('data-theme', reavl_theme);
+  updateThemeIcon(reavl_theme);
+
+  document.getElementById('theme-toggle').addEventListener('click', async () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    await chrome.storage.local.set({ reavl_theme: next });
+    updateThemeIcon(next);
+  });
+}
+
+function updateThemeIcon(theme) {
+  document.getElementById('theme-icon-sun').classList.toggle('hidden', theme !== 'light');
+  document.getElementById('theme-icon-moon').classList.toggle('hidden', theme !== 'dark');
+}
+
 function setupTabs() {
   const tabs = document.querySelectorAll('.tab-btn');
   tabs.forEach(tab => {
@@ -89,6 +109,7 @@ function setupFilters() {
 function showSection(name) {
   document.getElementById('scan-input-section').classList.toggle('hidden', name !== 'input');
   document.getElementById('scan-progress-section').classList.toggle('hidden', name !== 'progress');
+  document.getElementById('audit-progress-tracker').classList.toggle('hidden', name !== 'progress');
   document.getElementById('results-section').classList.toggle('hidden', name !== 'results');
 }
 
@@ -111,6 +132,9 @@ function startScan(owner, repo) {
   
   showSection('progress');
   document.getElementById('progress-message').textContent = 'Starting scan...';
+  document.getElementById('audit-progress-tracker').classList.remove('hidden');
+  document.querySelectorAll('.step').forEach(s => s.className = 'step');
+  document.getElementById('fallback-notice').classList.add('hidden');
   
   chrome.tabs.getCurrent((tab) => {
     chrome.runtime.sendMessage({
@@ -124,11 +148,52 @@ function startScan(owner, repo) {
 
 function handleServiceWorkerMessage(message) {
   if (message.type === 'SCAN_PROGRESS') {
-    document.getElementById('progress-message').textContent = message.message;
+    if (typeof message.message === 'object') {
+      if (message.message.type === 'FALLBACK') {
+        const notice = document.getElementById('fallback-notice');
+        notice.textContent = message.message.message;
+        notice.classList.remove('hidden');
+      } else {
+        updateProgressTracker(message.message.message);
+      }
+    } else {
+      updateProgressTracker(message.message);
+    }
   } else if (message.type === 'SCAN_ERROR') {
     showScanError(message.error);
   } else if (message.type === 'SCAN_COMPLETE') {
     displayResults(message.scanResult, message.diff);
+  }
+}
+
+function updateProgressTracker(text) {
+  document.getElementById('progress-message').textContent = text;
+  
+  const steps = [
+    { key: 'secrets', trigger: 'Secrets' },
+    { key: 'cve_dependencies', trigger: 'CVE' },
+    { key: 'insecure_code', trigger: 'Insecure' },
+    { key: 'sensitive_files', trigger: 'Sensitive' },
+    { key: 'database_schema', trigger: 'Database' },
+    { key: 'auth_patterns', trigger: 'Auth' },
+    { key: 'cicd_misconfiguration', trigger: 'CI/CD' },
+    { key: 'cors_csp', trigger: 'CORS' }
+  ];
+
+  steps.forEach((s, i) => {
+    const el = document.querySelector(`.step[data-step="${s.key}"]`);
+    if (text.includes(s.trigger)) {
+      for (let j = 0; j < i; j++) {
+        document.querySelector(`.step[data-step="${steps[j].key}"]`).className = 'step complete';
+      }
+      el.className = 'step active';
+    }
+  });
+
+  if (text.includes('COMPLETE') || text.includes('Analysing')) {
+    steps.forEach(s => {
+      document.querySelector(`.step[data-step="${s.key}"]`).className = 'step complete';
+    });
   }
 }
 
@@ -142,6 +207,7 @@ function displayResults(scanResult, diff) {
   allFindings = scanResult.findings;
   
   showSection('results');
+  document.getElementById('audit-progress-tracker').classList.add('hidden');
   
   const scoreNum = document.getElementById('risk-score-number');
   scoreNum.textContent = scanResult.riskScore;
@@ -180,6 +246,7 @@ function displayResults(scanResult, diff) {
   
   document.getElementById('reports-empty').classList.add('hidden');
   document.getElementById('export-options').classList.remove('hidden');
+  document.getElementById('history-empty')?.classList.add('hidden');
   
   loadHistoryTab();
 }
@@ -278,22 +345,16 @@ async function suggestFix(finding, cardElement) {
   codePre.classList.add('hidden');
   
   try {
-    const config = await getConfig();
+    const storage = await chrome.storage.local.get(null);
     const github = await import('../utils/github-api.js');
-    const fileData = await github.getFileContent(currentOwner, currentRepo, finding.file, config.githubToken);
+    const fileData = await github.getFileContent(currentOwner, currentRepo, finding.file, storage.reavl_key_github);
     
     let promptContent = `Provide a code fix for this security vulnerability:\nTitle: ${finding.title}\nDescription: ${finding.description}\nEvidence: ${finding.evidence}\n`;
     if (fileData) {
       promptContent += `\nFile Content:\n${fileData.content}\n`;
     }
     
-    // Create a temporary file object to use with analyzeFiles
     const tempFiles = [{ path: 'prompt.txt', content: promptContent + '\nReturn JSON format. Use schema {"findings": [], "remediation_code": "your fixed code block"}' }];
-    
-    // We import provider dynamically to avoid full dependency cycle or we can just send a message
-    // but the instruction implies calling it directly or via router. 
-    // Wait, ai-router analyzeFiles expects standard file array and uses standard prompt.
-    // Let's use a simpler fetch since analyzeFiles uses a fixed system prompt.
     const res = await analyzeFiles(tempFiles, () => {});
     
     loadingDiv.classList.add('hidden');
@@ -386,10 +447,12 @@ function loadHistoryTab() {
     
     if (!response || !response.scans || response.scans.length === 0) {
       empty.classList.remove('hidden');
+      list.classList.add('hidden');
       return;
     }
     
     empty.classList.add('hidden');
+    list.classList.remove('hidden');
     
     const grouped = {};
     response.scans.forEach(scan => {
