@@ -2,8 +2,11 @@ import { RateLimitError } from './gemini.js';
 import { SECURITY_AUDIT_SYSTEM_PROMPT } from '../utils/audit-prompt.js';
 
 export const MISTRAL_MODELS = [
-  { id: 'mistral-small-latest', label: 'Mistral Small (Affordable)' },
-  { id: 'mistral-large-latest', label: 'Mistral Large (Powerful)' }
+  { id: 'mistral-medium-3.1', label: 'Mistral Medium 3.1 (Frontier Multimodal)' },
+  { id: 'mistral-small-4', label: 'Mistral Small 4 (Efficient Reasoning)' },
+  { id: 'mistral-large-latest', label: 'Mistral Large 3 (Stable Flagship)' },
+  { id: 'ministral-3-14b', label: 'Ministral 3 (Best-in-class Mini)' },
+  { id: 'codestral-latest', label: 'Codestral (Specialized Coding)' }
 ];
 
 export function getModels() {

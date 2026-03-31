@@ -2,9 +2,11 @@ import { RateLimitError } from './gemini.js';
 import { SECURITY_AUDIT_SYSTEM_PROMPT } from '../utils/audit-prompt.js';
 
 export const GROQ_MODELS = [
-  { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Recommended — Free)' },
-  { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B (Fastest — Free)' },
-  { id: 'mixtral-8x7b-32768', label: 'Mixtral 8x7B 32K (Free)' }
+  { id: 'meta-llama/llama-4-scout-17b', label: 'Llama 4 Scout (Ultra-Fast Reasoning)' },
+  { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Versatile)' },
+  { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B (Powerful Open-Weight)' },
+  { id: 'qwen/qwen3-32b', label: 'Qwen 3 32B (Top-Tier Coding)' },
+  { id: 'mixtral-8x7b-32768', label: 'Mixtral 8x7B (Legacy)' }
 ];
 
 export function getModels() {

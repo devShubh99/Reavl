@@ -2,10 +2,11 @@ import { SECURITY_AUDIT_SYSTEM_PROMPT } from '../utils/audit-prompt.js';
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 export const GEMINI_MODELS = [
-  { id: 'gemini-2.0-flash-001', label: 'Gemini 2.0 Flash (Recommended — Free)' },
-  { id: 'gemini-2.5-pro-preview-03-25', label: 'Gemini 2.5 Pro (Most Powerful)' },
-  { id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast)' },
-  { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Capable)' }
+  { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro (Flagship — 2026)' },
+  { id: 'gemini-3-flash', label: 'Gemini 3 Flash (Fast & Capable)' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Ultra-Low Latency)' },
+  { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Stable Reasoning)' },
+  { id: 'gemini-2.0-flash-001', label: 'Gemini 2.0 Flash (Legacy)' }
 ];
 
 export class RateLimitError extends Error {

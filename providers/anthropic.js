@@ -2,8 +2,10 @@ import { RateLimitError } from './gemini.js';
 import { SECURITY_AUDIT_SYSTEM_PROMPT } from '../utils/audit-prompt.js';
 
 export const ANTHROPIC_MODELS = [
-  { id: 'claude-3-5-haiku-20241022', label: 'Claude 3.5 Haiku (Fast, Affordable)' },
-  { id: 'claude-3-7-sonnet-20250219', label: 'Claude 3.7 Sonnet (Powerful)' }
+  { id: 'claude-4-5-sonnet-20251211', label: 'Claude 4.5 Sonnet (Best for Coding)' },
+  { id: 'claude-4-5-haiku-20251211', label: 'Claude 4.5 Haiku (Fast & Intelligent)' },
+  { id: 'claude-4-opus-20250522', label: 'Claude 4 Opus (Deepest Reasoning)' },
+  { id: 'claude-3-7-sonnet-20250219', label: 'Claude 3.7 Sonnet (Stable)' }
 ];
 
 export function getModels() {

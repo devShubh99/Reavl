@@ -2,9 +2,11 @@ import { RateLimitError } from './gemini.js';
 import { SECURITY_AUDIT_SYSTEM_PROMPT } from '../utils/audit-prompt.js';
 
 export const OPENAI_MODELS = [
-  { id: 'gpt-4o-mini', label: 'GPT-4o Mini (Affordable)' },
-  { id: 'gpt-4o', label: 'GPT-4o (Powerful)' },
-  { id: 'gpt-4-turbo', label: 'GPT-4 Turbo' }
+  { id: 'gpt-5.4', label: 'GPT-5.4 (Most Advanced Agentic)' },
+  { id: 'gpt-5.4-mini', label: 'GPT-5.4 Mini (Fast & Smart)' },
+  { id: 'gpt-5.2', label: 'GPT-5.2 (Stable Reasoning)' },
+  { id: 'gpt-oss-120b', label: 'GPT-OSS 120B (Open-Weight Frontier)' },
+  { id: 'gpt-4o', label: 'GPT-4o (Legacy Flagship)' }
 ];
 
 export function getModels() {
